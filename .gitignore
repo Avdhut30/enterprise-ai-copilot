@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Runtime data (don't commit)
+backend/app/data/*
+!backend/app/data/.gitkeep
+eval/*
+!eval/.gitkeep
+
+# Docker
+*.log
+
+# Windows forbidden device names (avoid accidents)
+nul
+NUL
+con
+aux
+prn
+COM1
+LPT1
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+ENV/
+env/
+pip-wheel-metadata/
+
+# ---- OS / editors ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ---- Logs / temp ----
+*.log
+*.tmp
+
+# ---- Local secrets ----
+.env
+.env.*
+!.env.example
+
+# ---- App data (choose what you want tracked) ----
+backend/app/data/
+# If you DO want to keep empty folders in git, add placeholder files like: backend/app/data/.gitkeep
+
+# ---- Streamlit cache ----
+.streamlit/
+
+# ---- Docker ----
+**/.docker/

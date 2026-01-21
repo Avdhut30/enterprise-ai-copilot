@@ -1,0 +1,75 @@
+version: "3.9"
+
+services:
+  backend:
+    container_name: enterprise-copilot-backend
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DEV_MODE: "${DEV_MODE}"
+      AUTO_REPAIR_INDEX: "${AUTO_REPAIR_INDEX}"
+      OLLAMA_BASE: "${OLLAMA_BASE}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL}"
+
+      ADMIN_USER: "${ADMIN_USER}"
+      ADMIN_PASS: "${ADMIN_PASS}"
+
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY}"
+      JWT_ALG: "${JWT_ALG}"
+      JWT_EXPIRE_MIN: "${JWT_EXPIRE_MIN}"
+    volumes:
+      - ./backend/app/data:/app/app/data
+      - ./eval:/app/eval
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health').read()\""
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  frontend:
+    container_name: enterprise-copilot-frontend
+    image: nginx:alpine
+    ports:
+      - "5601:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  dashboard:
+    container_name: enterprise-copilot-dashboard
+    build: ./backend
+    ports:
+      - "8502:8502"
+    env_file:
+      - .env
+    environment:
+      API_BASE: "http://backend:8000"
+    volumes:
+      - ./streamlit:/app/streamlit
+      - ./eval:/app/eval
+    command:
+      [
+        "streamlit",
+        "run",
+        "/app/streamlit/streamlit_dashboard.py",
+        "--server.port",
+        "8502",
+        "--server.address",
+        "0.0.0.0"
+      ]
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
